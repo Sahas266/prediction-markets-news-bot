@@ -1,0 +1,35 @@
+# News source configuration
+
+rss_feeds:
+  - name: "Reuters Top News"
+    url: "https://feeds.reuters.com/reuters/topNews"
+    source_type: "wire"
+  - name: "Reuters Business"
+    url: "https://feeds.reuters.com/reuters/businessNews"
+    source_type: "wire"
+  - name: "AP Top News"
+    url: "https://feeds.apnews.com/rss/apf-topnews"
+    source_type: "wire"
+  - name: "AP Politics"
+    url: "https://feeds.apnews.com/rss/apf-politics"
+    source_type: "wire"
+  - name: "BBC News"
+    url: "https://feeds.bbci.co.uk/news/rss.xml"
+    source_type: "major_media"
+  - name: "BBC Business"
+    url: "https://feeds.bbci.co.uk/news/business/rss.xml"
+    source_type: "major_media"
+  - name: "CNBC Top News"
+    url: "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+    source_type: "major_media"
+  - name: "Politico"
+    url: "https://rss.politico.com/politics-news.xml"
+    source_type: "major_media"
+  - name: "CoinDesk"
+    url: "https://www.coindesk.com/arc/outboundfeeds/rss/"
+    source_type: "major_media"
+
+newsapi:
+  enabled: true
+  language: "en"
+  page_size: 100

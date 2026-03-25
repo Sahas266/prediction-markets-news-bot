@@ -1,0 +1,181 @@
+# Sample Polymarket market definitions for MVP testing.
+# Replace condition_id / token_id fields with real Polymarket IDs.
+
+markets:
+
+  - market_id: "fed-rate-cut-2026-05"
+    venue: "polymarket"
+    title: "Will the Fed cut rates at the May 2026 FOMC meeting?"
+    description: "Resolves YES if the Federal Reserve cuts the federal funds rate target by ≥25 bps at its May 2026 FOMC meeting."
+    resolution_rule: "Resolves YES if FOMC statement announces a reduction in the federal funds rate target of at least 25 basis points. Resolves NO otherwise."
+    event_type: "macro"
+    entities:
+      - "Federal Reserve"
+      - "FOMC"
+      - "Fed"
+    aliases:
+      - "Federal Open Market Committee"
+      - "Jerome Powell"
+      - "Fed chair"
+    keywords:
+      - "interest rate"
+      - "fed funds rate"
+      - "rate cut"
+      - "rate hike"
+      - "FOMC"
+      - "monetary policy"
+      - "basis points"
+      - "inflation"
+      - "CPI"
+      - "employment"
+    deadline_ts: 1747699200   # approx May 7 2026
+    catalyst_tags:
+      - "fomc_meeting"
+      - "fed_statement"
+      - "cpi_release"
+      - "jobs_report"
+    related_markets:
+      - "fed-rate-cut-2026-06"
+    related_external_series:
+      - "FRED:FEDFUNDS"
+    condition_id: null
+    token_id_yes: null
+    token_id_no: null
+
+  - market_id: "trump-tariff-90day-extended-2026"
+    venue: "polymarket"
+    title: "Will Trump extend the 90-day tariff pause beyond July 2026?"
+    description: "Resolves YES if the US administration announces an extension of the 90-day tariff pause on reciprocal tariffs beyond the July 2026 expiry."
+    resolution_rule: "Resolves YES if a White House executive order or official statement explicitly extends the 90-day tariff pause past July 9, 2026. Resolves NO otherwise."
+    event_type: "regulatory"
+    entities:
+      - "Donald Trump"
+      - "United States"
+      - "White House"
+      - "USTR"
+    aliases:
+      - "Trump administration"
+      - "trade policy"
+      - "tariff pause"
+    keywords:
+      - "tariff"
+      - "trade war"
+      - "90-day pause"
+      - "reciprocal tariff"
+      - "trade deal"
+      - "China tariffs"
+      - "USTR"
+    deadline_ts: 1752192000   # approx July 10 2026
+    catalyst_tags:
+      - "executive_order"
+      - "white_house_statement"
+      - "trade_announcement"
+    related_markets: []
+    related_external_series: []
+    condition_id: null
+    token_id_yes: null
+    token_id_no: null
+
+  - market_id: "ukraine-ceasefire-2026-q2"
+    venue: "polymarket"
+    title: "Will there be a Ukraine ceasefire by end of Q2 2026?"
+    description: "Resolves YES if a formal ceasefire agreement between Ukraine and Russia is announced before July 1, 2026."
+    resolution_rule: "Resolves YES if major media and official government sources confirm a formal ceasefire agreement in Ukraine before 2026-07-01. Resolves NO otherwise."
+    event_type: "geopolitical"
+    entities:
+      - "Ukraine"
+      - "Russia"
+      - "Zelensky"
+      - "Putin"
+    aliases:
+      - "Ukrainian war"
+      - "Russia-Ukraine"
+      - "Volodymyr Zelensky"
+      - "Vladimir Putin"
+    keywords:
+      - "ceasefire"
+      - "peace talks"
+      - "Ukraine"
+      - "Russia"
+      - "negotiations"
+      - "truce"
+      - "armistice"
+    deadline_ts: 1751328000   # July 1 2026
+    catalyst_tags:
+      - "peace_summit"
+      - "diplomatic_statement"
+      - "un_resolution"
+    related_markets: []
+    related_external_series: []
+    condition_id: null
+    token_id_yes: null
+    token_id_no: null
+
+  - market_id: "btc-100k-2026-q2"
+    venue: "polymarket"
+    title: "Will Bitcoin reach $100k by end of Q2 2026?"
+    description: "Resolves YES if Bitcoin (BTC/USD) trades at or above $100,000 on any major exchange before July 1, 2026."
+    resolution_rule: "Resolves YES if CoinGecko or CoinMarketCap reports BTC/USD price >= $100,000 before 2026-07-01."
+    event_type: "crypto"
+    entities:
+      - "Bitcoin"
+      - "BTC"
+    aliases:
+      - "cryptocurrency"
+      - "digital asset"
+      - "Satoshi"
+    keywords:
+      - "Bitcoin"
+      - "BTC"
+      - "crypto"
+      - "100k"
+      - "100,000"
+      - "bull run"
+      - "ETF"
+    deadline_ts: 1751328000   # July 1 2026
+    catalyst_tags:
+      - "etf_approval"
+      - "halving"
+      - "regulatory_news"
+    related_markets: []
+    related_external_series:
+      - "COINBASE:BTC-USD"
+    condition_id: null
+    token_id_yes: null
+    token_id_no: null
+
+  - market_id: "us-recession-2026"
+    venue: "polymarket"
+    title: "Will the US enter a recession in 2026?"
+    description: "Resolves YES if the NBER officially declares a US recession beginning in calendar year 2026."
+    resolution_rule: "Resolves YES if the NBER Business Cycle Dating Committee announces a recession start date within 2026. Resolves NO on Jan 1 2027 if no such announcement."
+    event_type: "macro"
+    entities:
+      - "United States"
+      - "NBER"
+      - "US economy"
+    aliases:
+      - "American economy"
+      - "National Bureau of Economic Research"
+    keywords:
+      - "recession"
+      - "GDP"
+      - "unemployment"
+      - "economic contraction"
+      - "NBER"
+      - "jobs report"
+      - "consumer spending"
+    deadline_ts: 1767225600   # Jan 1 2027
+    catalyst_tags:
+      - "gdp_release"
+      - "nber_announcement"
+      - "jobs_report"
+      - "cpi_release"
+    related_markets:
+      - "fed-rate-cut-2026-05"
+    related_external_series:
+      - "FRED:GDP"
+      - "FRED:UNRATE"
+    condition_id: null
+    token_id_yes: null
+    token_id_no: null
