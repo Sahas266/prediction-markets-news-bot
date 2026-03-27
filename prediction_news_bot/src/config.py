@@ -59,6 +59,11 @@ class Config:
     POLYMARKET_API_KEY: str = field(default_factory=lambda: os.getenv("POLYMARKET_API_KEY", ""))
     POLYMARKET_HOST: str = "https://clob.polymarket.com"
 
+    # ── Live execution (Phase 3) ────────────────────────────────────────────
+    POLYGON_PRIVATE_KEY: str = field(default_factory=lambda: os.getenv("POLYGON_PRIVATE_KEY", ""))
+    MIN_MATIC_BALANCE: float = 0.10        # halt if MATIC drops below this (gas reserve)
+    ORDER_FILL_TIMEOUT_SECONDS: float = 5.0  # poll up to this long for fill confirmation
+
     @classmethod
     def from_yaml(cls, path: str) -> "Config":
         """Load config from a YAML file, falling back to defaults for missing keys."""
@@ -78,6 +83,8 @@ class Config:
             cfg.NEWSAPI_KEY = key
         if key := os.getenv("POLYMARKET_API_KEY"):
             cfg.POLYMARKET_API_KEY = key
+        if key := os.getenv("POLYGON_PRIVATE_KEY"):
+            cfg.POLYGON_PRIVATE_KEY = key
         if db := os.getenv("DB_PATH"):
             cfg.DB_PATH = db
         return cfg

@@ -19,6 +19,7 @@ from src.models.market_definition import MarketMicrostructure, OrderBookSnapshot
 from src.registry.market_registry import MarketRegistry
 from src.backtest.replay_runner import ReplayRunner
 from src.execution.paper_execution import PaperExecutionEngine
+from src.execution.live_execution import LiveExecutionEngine
 from src.risk.risk_engine import RiskEngine
 from src.state.portfolio_state import PortfolioState
 from src.news.ingestion import NewsIngestionService
@@ -27,7 +28,12 @@ from src.news.ingestion import NewsIngestionService
 class BotServices:
     """Container for all initialized services."""
 
-    def __init__(self, config: Config, markets_yaml: str = "config/markets.yaml") -> None:
+    def __init__(
+        self,
+        config: Config,
+        markets_yaml: str = "config/markets.yaml",
+        live_dry_run: bool = True,
+    ) -> None:
         self.config = config
         self.registry = MarketRegistry()
         self.registry.load_from_yaml(markets_yaml)
@@ -35,13 +41,24 @@ class BotServices:
         self.runner = ReplayRunner(config, self.registry, self.logger)
         self.news_service = NewsIngestionService(config)
 
-        if not config.PAPER_MODE:
-            raise ValueError("Live execution (Phase 3) not yet implemented. Set PAPER_MODE=True.")
-
         self.portfolio = PortfolioState(config)
         self.market_data = MarketDataService(config)
         self.risk_engine = RiskEngine(config)
-        self.execution = PaperExecutionEngine(config, self.portfolio)
+
+        if config.PAPER_MODE:
+            self.execution = PaperExecutionEngine(config, self.portfolio)
+        else:
+            # Private key required for real orders but not for dry-run simulation
+            if not live_dry_run and not config.POLYGON_PRIVATE_KEY:
+                raise RuntimeError(
+                    "POLYGON_PRIVATE_KEY is required for live trading. "
+                    "Set it in .env or use --dry-run / PAPER_MODE=True."
+                )
+            self.execution = LiveExecutionEngine(
+                config, self.portfolio, self.registry, dry_run=live_dry_run
+            )
+            mode = "DRY-RUN" if live_dry_run else "LIVE"
+            print(f"[init] Live execution engine initialized ({mode})")
 
         # Load persisted belief states into runner
         for market_id in self.registry.active_market_ids():
@@ -97,13 +114,15 @@ async def news_loop(services: BotServices) -> None:
                     )
                     decision.risk_flags.extend(flags)
 
-                    if ok and cfg.PAPER_MODE:
+                    if ok:
                         fill = services.execution.submit_marketable_order(decision, book)
-                        services.logger.log_fill(fill)
-                        print(
-                            f"[paper] FILL {decision.action.upper()} {decision.market_id} "
-                            f"@ {fill.price:.3f} × {fill.size:.2f} | edge={decision.expected_edge:.3f}"
-                        )
+                        if fill is not None:
+                            services.logger.log_fill(fill)
+                            mode = "paper" if cfg.PAPER_MODE else ("dry_run" if getattr(services.execution, "dry_run", False) else "live")
+                            print(
+                                f"[{mode}] FILL {decision.action.upper()} {decision.market_id} "
+                                f"@ {fill.price:.3f} × {fill.size:.2f} | edge={decision.expected_edge:.3f}"
+                            )
                     else:
                         print(
                             f"[signal] {decision.action.upper()} {decision.market_id} "
@@ -146,6 +165,10 @@ async def book_refresh_loop(services: BotServices) -> None:
                 except Exception as e:
                     print(f"[book_loop] Error for {market_id}: {e}")
 
+            # Propagate consecutive errors from live execution engine
+            if hasattr(services.execution, "consecutive_errors"):
+                services._system_state["consecutive_fill_failures"] = services.execution.consecutive_errors()
+
             # Check halt conditions
             services._system_state["current_equity"] = services.portfolio.current_equity(
                 {mid: services.runner.get_or_init_state(mid)
@@ -176,9 +199,14 @@ async def status_loop(services: BotServices) -> None:
         )
 
 
-async def run(config: Config, markets_yaml: str = "config/markets.yaml") -> None:
-    services = BotServices(config, markets_yaml)
-    print(f"[main] Starting bot | paper_mode={config.PAPER_MODE} | db={config.DB_PATH}")
+async def run(
+    config: Config,
+    markets_yaml: str = "config/markets.yaml",
+    live_dry_run: bool = True,
+) -> None:
+    services = BotServices(config, markets_yaml, live_dry_run=live_dry_run)
+    mode = "paper" if config.PAPER_MODE else f"live({'dry_run' if live_dry_run else 'REAL'})"
+    print(f"[main] Starting bot | mode={mode} | db={config.DB_PATH}")
     print(f"[main] Tracking {len(services.registry.active_market_ids())} markets")
     await asyncio.gather(
         news_loop(services),
